@@ -334,12 +334,12 @@ const ramp=(n,x,z,w,h,d,dir,m)=>{
  r.material=m;r.checkCollisions=true;r.isPickable=true;return r;
 };
 // Rooftop access ramps (without altering existing buildings)
-ramp("ramp mid north",60,44,3.2,8.5,16,"N",slateMat);
-ramp("ramp mid south",60,76,3.2,8.5,16,"S",slateMat);
-ramp("ramp siteA",24,22,3.2,9.0,16,"W",crateMat);
-ramp("ramp siteB",96,98,3.2,9.0,16,"E",crateMat);
-ramp("ramp east",98,52,3.2,8.5,16,"N",slateMat);
-ramp("ramp west",22,68,3.2,8.5,16,"S",slateMat);
+ramp("ramp mid north",60,44,3.2,11.0,16,"N",slateMat);
+ramp("ramp mid south",60,76,3.2,11.0,16,"S",slateMat);
+ramp("ramp siteA",24,22,3.2,11.0,16,"W",crateMat);
+ramp("ramp siteB",96,98,3.2,11.0,16,"E",crateMat);
+ramp("ramp east",98,52,3.2,11.0,16,"N",slateMat);
+ramp("ramp west",22,68,3.2,11.0,16,"S",slateMat);
 spawnUltOrbs();
 syncAbilityHUD();
 const shadowGen=new B.ShadowGenerator(1024,sun);
@@ -797,9 +797,21 @@ function update(dt){
  if(!onGround&&jumpVelocity<0&&keys.Space){
   jumpVelocity=Math.max(jumpVelocity,-1.6);
  }
- // Smooth Tailwind dash
+ // Smooth Tailwind dash (with wall collision)
  if(dashTimer>0&&dashVel){
-  camera.position.addInPlace(dashVel.scale(dt));
+  const ddx=dashVel.x*dt,ddz=dashVel.z*dt;
+  const dashBlocked=(nx,nz)=>{
+   if(nx<2||nx>118||nz<2||nz>118)return true;
+   const origin=new B.Vector3(nx,camera.position.y-0.25,nz);
+   const dirs=[new B.Vector3(1,0,0),new B.Vector3(-1,0,0),new B.Vector3(0,0,1),new B.Vector3(0,0,-1)];
+   for(const d of dirs){
+    const hit=scene.pickWithRay(new B.Ray(origin,d,0.75),m=>m.checkCollisions&&m.isEnabled()&&m.name!=="player camera"&&m.name!=="wide flat plain"&&!m.name.startsWith("ramp "));
+    if(hit&&hit.hit)return true;
+   }
+   return false;
+  };
+  if(!dashBlocked(camera.position.x+ddx,camera.position.z))camera.position.x+=ddx;
+  if(!dashBlocked(camera.position.x,camera.position.z+ddz))camera.position.z+=ddz;
   dashTimer=Math.max(0,dashTimer-dt);
  }
  // Ult Orbs: hold F for 2 seconds straight while near an orb
