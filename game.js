@@ -911,6 +911,12 @@ function update(dt){
    const hit=scene.pickWithRay(new B.Ray(origin,d,0.75),m=>m.checkCollisions&&m.isEnabled()&&m.name!=="player camera"&&m.name!=="wide flat plain"&&!m.name.startsWith("ramp "));
    if(hit&&hit.hit)return true;
   }
+  // Prevent walking into the tall side of a ramp (step-up > 0.85 units)
+  const stepPick=scene.pickWithRay(new B.Ray(new B.Vector3(nx,camera.position.y+0.5,nz),new B.Vector3(0,-1,0),40),m=>m.checkCollisions&&m.isEnabled()&&m!==camera);
+  if(stepPick&&stepPick.hit&&stepPick.pickedPoint){
+   const nextFloorY=stepPick.pickedPoint.y+eyeH;
+   if(nextFloorY-camera.position.y>0.85)return true;
+  }
   return false;
  };
  if(!wallBlocked(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
@@ -919,8 +925,8 @@ function update(dt){
  const downPick=scene.pickWithRay(downRay,m=>m.checkCollisions&&m.isEnabled()&&m!==camera);
  const floorY=(downPick&&downPick.hit&&downPick.pickedPoint)?downPick.pickedPoint.y:0;
  const floorTargetY=floorY+eyeH;
- if(keys.Space&&onGround){jumpVelocity=11.5;onGround=false;camera.position.y+=0.18;}
- if(!onGround||camera.position.y>floorTargetY+0.15){jumpVelocity-=24*dt;camera.position.y+=jumpVelocity*dt;if(camera.position.y<=floorTargetY){camera.position.y=floorTargetY;jumpVelocity=0;onGround=true;}}
+ if(keys.Space&&onGround){jumpVelocity=11.5;onGround=false;camera.position.y+=0.25;}
+ if(!onGround||camera.position.y>floorTargetY+0.15){onGround=false;jumpVelocity-=24*dt;camera.position.y+=jumpVelocity*dt;if(camera.position.y<=floorTargetY){camera.position.y=floorTargetY;jumpVelocity=0;onGround=true;}}
  else{camera.position.y=floorTargetY;onGround=true;}
  targets.forEach(t=>{if(t.alive){t.root.position.y=t.baseY+Math.sin(performance.now()*.002+t.phase)*.12;t.root.rotation.y+=dt*.5;if(Math.random()<dt*.012){if(shield>0){shield=Math.max(0,shield-1);}else{health=Math.max(0,health-1);}syncHUD();if(health===0&&shield===0)endGame(false);}}});
  sendPlayerState();
