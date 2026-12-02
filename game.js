@@ -668,13 +668,6 @@ function shoot(){
   knifePending={timer:0.17,type:"primary"};
   return;
  }
-   const dx=camera.position.x-target.root.position.x;const dy=camera.position.y-target.root.position.y;const dz=camera.position.z-target.root.position.z;const distance=Math.sqrt(dx*dx+dy*dy+dz*dz);
-   const damage=calcDamage(w,hitLocation,distance);
-   target.hp=Math.max(0,target.hp-damage);updateTargetBar(target);
-   if(target.hp===0){target.alive=false;target.root.setEnabled(false);kills++;syncHUD();showToast("DRONE ELIMINATED");}
-  }
-  return;
- }
  if(w.classId !== "melee"){
   if(ammo<=0){reload();mouseHeld=false;return;}
   ammo--;
