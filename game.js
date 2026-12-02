@@ -774,9 +774,9 @@ function update(dt){
  const pitchDecayRate=(recoilPeakPitch||profile.pitchCap)/RECOIL_RETURN_TIME;
  const yawDecayRate=(recoilPeakYaw||profile.yawCap)/RECOIL_RETURN_TIME;
  if(recoilHoldTimer<=0){
-  recoilPitchDeg=Math.max(0,recoilPitchDeg-pitchDecayRate*dt);
-  if(recoilYawDeg>0)recoilYawDeg=Math.max(0,recoilYawDeg-yawDecayRate*dt);
-  else if(recoilYawDeg<0)recoilYawDeg=Math.min(0,recoilYawDeg+yawDecayRate*dt);
+  targetRecoilPitchDeg=Math.max(0,targetRecoilPitchDeg-pitchDecayRate*dt);
+  if(targetRecoilYawDeg>0)targetRecoilYawDeg=Math.max(0,targetRecoilYawDeg-yawDecayRate*dt);
+  else if(targetRecoilYawDeg<0)targetRecoilYawDeg=Math.min(0,targetRecoilYawDeg+yawDecayRate*dt);
  }else{
   if(recoilPitchDeg>profile.pitchCap){
    recoilPitchDeg=Math.max(profile.pitchCap,recoilPitchDeg-(MAX_RECOIL_PITCH_DEG/RECOIL_RETURN_TIME)*dt);
@@ -790,6 +790,10 @@ function update(dt){
    if(recoilYawDeg>0)recoilYawDeg=Math.max(0,recoilYawDeg-yawDecayRate*dt);
    else if(recoilYawDeg<0)recoilYawDeg=Math.min(0,recoilYawDeg+yawDecayRate*dt);
   }
+ const rLerp=Math.min(1,dt*20);
+ recoilPitchDeg+=(targetRecoilPitchDeg-recoilPitchDeg)*rLerp;
+ recoilYawDeg+=(targetRecoilYawDeg-recoilYawDeg)*rLerp;
+ syncCameraRotation();
  }
  syncCameraRotation();
  // Passive: Drift (hold Space while falling to glide slowly)
