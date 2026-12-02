@@ -777,7 +777,12 @@ function update(dt){
   targetRecoilPitchDeg=Math.max(0,targetRecoilPitchDeg-pitchDecayRate*dt);
   if(targetRecoilYawDeg>0)targetRecoilYawDeg=Math.max(0,targetRecoilYawDeg-yawDecayRate*dt);
   else if(targetRecoilYawDeg<0)targetRecoilYawDeg=Math.min(0,targetRecoilYawDeg+yawDecayRate*dt);
- }else{
+ }
+ const rLerp=Math.min(1,dt*20);
+ recoilPitchDeg+=(targetRecoilPitchDeg-recoilPitchDeg)*rLerp;
+ recoilYawDeg+=(targetRecoilYawDeg-recoilYawDeg)*rLerp;
+ syncCameraRotation();
+ if(false){
   if(recoilPitchDeg>profile.pitchCap){
    recoilPitchDeg=Math.max(profile.pitchCap,recoilPitchDeg-(MAX_RECOIL_PITCH_DEG/RECOIL_RETURN_TIME)*dt);
   }
