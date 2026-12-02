@@ -29,7 +29,7 @@ if(window.ResizeObserver){
   if(canvas){canvas.width=canvas.clientWidth||800;canvas.height=canvas.clientHeight||600;if(engine)engine.resize();}
  }).observe(canvas.parentElement||document.body);
 }
-let scene,camera,gunRoot=null,baseFov=Math.PI/2.8,started=false,paused=false,mouseHeld=false,eHeld=false,aimHeld=false,aimZoom=1,health=100,shield=50,maxShield=50,ammo=30,kills=0,reloading=false,reloadTimer=0,lastTime=0,jumpVelocity=0,onGround=true,fireCooldown=0,targets=[],keys={},toastTimer=0,gun=null,barrelMesh=null,muzzleFlash=null,recoilKick=0,gunKick=0,spreadKick=0,firingSpreadDeg=0,lookPitch=0,lookYaw=Math.PI,recoilPitchDeg=0,recoilYawDeg=0,recoilHoldTimer=0,recoilPeakPitch=8,recoilPeakYaw=2.5,crouched=false,burstRemaining=0,burstTimer=0,activeWeaponIndex=0,credits=999999,netSocket=null,myName="Operator",myTeam="red",tdmRoomCode=null,netLastSend=0,mpCount=1,remotes=new Map();
+let scene,camera,gunRoot=null,baseFov=Math.PI/2.8,started=false,paused=false,mouseHeld=false,eHeld=false,aimHeld=false,aimZoom=1,health=100,shield=50,maxShield=50,ammo=30,kills=0,reloading=false,reloadTimer=0,lastTime=0,jumpVelocity=0,onGround=true,fireCooldown=0,targets=[],keys={},toastTimer=0,gun=null,barrelMesh=null,muzzleFlash=null,recoilKick=0,gunKick=0,spreadKick=0,firingSpreadDeg=0,lookPitch=0,lookYaw=Math.PI,recoilPitchDeg=0,recoilYawDeg=0,targetRecoilPitchDeg=0,targetRecoilYawDeg=0,recoilHoldTimer=0,recoilPeakPitch=8,recoilPeakYaw=2.5,crouched=false,burstRemaining=0,burstTimer=0,activeWeaponIndex=0,credits=999999,netSocket=null,myName="Operator",myTeam="red",tdmRoomCode=null,netLastSend=0,mpCount=1,remotes=new Map();
 const agentApi=window.CustomFPSAgents;
 const selectedAgent=agentApi?agentApi.getAgent(agentApi.getSelectedAgentId()):null;
 let abCharges={c:2,q:1,e:1},ultPoints=0,ultKnives=0,tailwindPrimedTimer=0,tailwindKills=0,dashTimer=0,dashVel=null,orbHoldTimer=0,ultOrbs=[],smokeProjectiles=[],smokeClouds=[],ultKnifeMeshes=[];
@@ -690,22 +690,21 @@ function shoot(){
  // - Stationary or crouched: +0.6 deg/shot on Vandal -> +3.0 deg cap in 5 shots, ±0.8 deg yaw at cap
  const profile=getRecoilProfile();
  const kickDeg=(w.recoil/0.014)*profile.kickMult;
- if(recoilPitchDeg<profile.pitchCap-1e-6){
-  recoilPitchDeg=Math.min(profile.pitchCap,recoilPitchDeg+kickDeg);
-  if(recoilPitchDeg>=profile.pitchCap-1e-6)recoilPitchDeg=profile.pitchCap;
+ if(targetRecoilPitchDeg<profile.pitchCap-1e-6){
+  targetRecoilPitchDeg=Math.min(profile.pitchCap,targetRecoilPitchDeg+kickDeg);
+  if(targetRecoilPitchDeg>=profile.pitchCap-1e-6)targetRecoilPitchDeg=profile.pitchCap;
  }else{
-  recoilPitchDeg=Math.min(MAX_RECOIL_PITCH_DEG,Math.max(profile.pitchCap,recoilPitchDeg));
+  targetRecoilPitchDeg=Math.min(MAX_RECOIL_PITCH_DEG,Math.max(profile.pitchCap,targetRecoilPitchDeg));
   let nextYaw=(Math.random()*2-1)*profile.yawCap;
-  if(Math.abs(nextYaw-recoilYawDeg)<profile.minYawStep){
-   nextYaw=recoilYawDeg+(recoilYawDeg>=0?-1:1)*(profile.minYawStep*1.3+Math.random()*profile.minYawStep);
+  if(Math.abs(nextYaw-targetRecoilYawDeg)<profile.minYawStep){
+   nextYaw=targetRecoilYawDeg+(targetRecoilYawDeg>=0?-1:1)*(profile.minYawStep*1.3+Math.random()*profile.minYawStep);
    nextYaw=Math.max(-profile.yawCap,Math.min(profile.yawCap,nextYaw));
   }
-  recoilYawDeg=nextYaw;
+  targetRecoilYawDeg=nextYaw;
  }
- recoilPeakPitch=Math.max(recoilPitchDeg,profile.pitchCap);
- recoilPeakYaw=Math.max(Math.abs(recoilYawDeg),profile.yawCap);
+ recoilPeakPitch=Math.max(targetRecoilPitchDeg,profile.pitchCap);
+ recoilPeakYaw=Math.max(Math.abs(targetRecoilYawDeg),profile.yawCap);
  recoilHoldTimer=Math.min(0.22,Math.max(fireCooldown+0.04,0.10));
- syncCameraRotation();
  const tracerColor = w.suppressed ? "#11191e" : w.color;
  const muzzle= camera.getDirection(B.Axis.Z);
  const origin=camera.position.add(muzzle.scale(.55));
