@@ -392,7 +392,7 @@ function useAbilityC(){
 function useAbilityQ(){
  if(abCharges.q<=0){showToast("NO UPDRAFT CHARGES");return;}
  abCharges.q--;syncAbilityHUD();
- jumpVelocity=25.0;onGround=false;camera.position.y+=0.2;
+ jumpVelocity=22.0;onGround=false;camera.position.y+=0.2;
  showToast("UPDRAFT");
 }
 function useAbilityE(){
@@ -925,7 +925,7 @@ function update(dt){
  const downPick=scene.pickWithRay(downRay,m=>m.checkCollisions&&m.isEnabled()&&m!==camera);
  const floorY=(downPick&&downPick.hit&&downPick.pickedPoint)?downPick.pickedPoint.y:0;
  const floorTargetY=floorY+eyeH;
- if(keys.Space&&onGround){jumpVelocity=11.5;onGround=false;camera.position.y+=0.25;}
+ if(keys.Space&&onGround){jumpVelocity=8.0;onGround=false;camera.position.y+=0.25;}
  if(!onGround||camera.position.y>floorTargetY+0.15){onGround=false;jumpVelocity-=24*dt;camera.position.y+=jumpVelocity*dt;if(camera.position.y<=floorTargetY){camera.position.y=floorTargetY;jumpVelocity=0;onGround=true;}}
  else{camera.position.y=floorTargetY;onGround=true;}
  targets.forEach(t=>{if(t.alive){t.root.position.y=t.baseY+Math.sin(performance.now()*.002+t.phase)*.12;t.root.rotation.y+=dt*.5;if(Math.random()<dt*.012){if(shield>0){shield=Math.max(0,shield-1);}else{health=Math.max(0,health-1);}syncHUD();if(health===0&&shield===0)endGame(false);}}});
