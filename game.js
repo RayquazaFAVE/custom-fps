@@ -894,7 +894,7 @@ function update(dt){
  }
  const crouchHeld=!!(keys.ShiftLeft||keys.ShiftRight);
  const walkHeld=!!(keys.ControlLeft||keys.ControlRight);
- crouched=crouchHeld;const targetY=crouched?1.05:1.7;camera.position.y+=(targetY-camera.position.y)*Math.min(1,dt*12);
+ crouched=crouchHeld;
  let forward=0,right=0;if(keys.KeyW)forward++;if(keys.KeyS)forward--;if(keys.KeyD)right++;if(keys.KeyA)right--;const len=Math.hypot(forward,right)||1;forward/=len;right/=len;
  const speedMult=catalog.speedMultiplier(getCurrentWeapon().classId);
  const speed=crouched?3.2:walkHeld?WALK_SPEED:MOVE_SPEED;
