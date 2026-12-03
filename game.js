@@ -32,7 +32,7 @@ if(window.ResizeObserver){
 let scene,camera,gunRoot=null,baseFov=Math.PI/2.8,started=false,paused=false,mouseHeld=false,eHeld=false,aimHeld=false,aimZoom=1,health=100,shield=50,maxShield=50,ammo=30,kills=0,reloading=false,reloadTimer=0,lastTime=0,jumpVelocity=0,onGround=true,fireCooldown=0,targets=[],keys={},toastTimer=0,gun=null,barrelMesh=null,muzzleFlash=null,recoilKick=0,gunKick=0,spreadKick=0,firingSpreadDeg=0,lookPitch=0,lookYaw=Math.PI,recoilPitchDeg=0,recoilYawDeg=0,targetRecoilPitchDeg=0,targetRecoilYawDeg=0,recoilHoldTimer=0,recoilPeakPitch=8,recoilPeakYaw=2.5,crouched=false,burstRemaining=0,burstTimer=0,activeWeaponIndex=0,credits=999999,netSocket=null,myName="Operator",myTeam="red",tdmRoomCode=null,netLastSend=0,mpCount=1,remotes=new Map();
 const agentApi=window.CustomFPSAgents;
 const selectedAgent=agentApi?agentApi.getAgent(agentApi.getSelectedAgentId()):null;
-let abCharges={c:2,q:1,e:1},ultPoints=0,ultKnives=0,tailwindPrimedTimer=0,tailwindKills=0,dashTimer=0,dashVel=null,orbHoldTimer=0,ultOrbs=[],smokeProjectiles=[],smokeClouds=[],ultKnifeMeshes=[],equipTimer=0,knifeCombo=0,knifePending=null;
+let abCharges={c:2,q:1,e:1},ultPoints=0,ultKnives=0,tailwindPrimedTimer=0,tailwindKills=0,dashTimer=0,dashVel=null,orbHoldTimer=0,ultOrbs=[],smokeProjectiles=[],smokeClouds=[],ultKnifeMeshes=[],equipTimer=0,knifeCombo=0,knifePending=null,knifeSwingTimer=0,knifeSwingType="left";
 function syncAbilityHUD(){
  const cEl=$("ab-c-charges"),qEl=$("ab-q-charges"),eEl=$("ab-e-charges"),xEl=$("ab-x-ult");
  if(cEl)cEl.textContent=abCharges.c+"/2";
@@ -625,7 +625,7 @@ function calcDamage(w,location,distance){
 }
 function resolveKnifeHit(type){
  const isPrimary=(type==="primary");
- const reach=isPrimary?2.0:1.6;
+ const reach=isPrimary?2.75:2.35;
  const baseDmg=isPrimary?50:75;
  const baseRay=camera.getForwardRay(reach);
  const camRight=camera.getDirection(B.Axis.X);
@@ -699,7 +699,9 @@ function shoot(){
  }
  if(w.classId==="melee"){
   fireCooldown=0.38;
-  gunKick=Math.min(.22,gunKick+.20);
+  const swings=["left","right","down"];
+  knifeSwingType=swings[knifeCombo];
+  knifeSwingTimer=0.22;
   knifeCombo=(knifeCombo+1)%3;
   knifePending={timer:0.17,type:"primary"};
   return;
@@ -1015,7 +1017,7 @@ try{
  showError("GAME INIT ERROR",""+(e.message||String(e)),e.stack);
 }
 canvas.addEventListener("click",()=>{if(!started)startGame();else if(!paused&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();});
-canvas.addEventListener("pointerdown",e=>{if(!started||paused)return;if(e.button===2){if(ultKnives>0){shootUltKnife(true);return;}const cw=getCurrentWeapon();if(cw.classId==="melee"&&fireCooldown<=0&&equipTimer<=0){fireCooldown=0.95;gunKick=Math.min(.22,gunKick+.22);knifePending={timer:0.19,type:"secondary"};return;}}if(e.button!==0)return;mouseHeld=true;if(document.pointerLockElement!==canvas)canvas.requestPointerLock?.();if(getCurrentWeapon().adsFireMode&&aimHeld)burstRemaining=getCurrentWeapon().adsBurst;shoot();});
+canvas.addEventListener("pointerdown",e=>{if(!started||paused)return;if(e.button===2){if(ultKnives>0){shootUltKnife(true);return;}const cw=getCurrentWeapon();if(cw.classId==="melee"&&fireCooldown<=0&&equipTimer<=0){fireCooldown=0.95;knifeSwingType="thrust";knifeSwingTimer=0.22;knifePending={timer:0.19,type:"secondary"};return;}}if(e.button!==0)return;mouseHeld=true;if(document.pointerLockElement!==canvas)canvas.requestPointerLock?.();if(getCurrentWeapon().adsFireMode&&aimHeld)burstRemaining=getCurrentWeapon().adsBurst;shoot();});
 document.addEventListener("pointerup",e=>{if(e.button===0)mouseHeld=false;});
 document.addEventListener("mouseup",e=>{if(e.button===0)mouseHeld=false;});
 window.addEventListener("blur",()=>{mouseHeld=false;eHeld=false;aimHeld=false;keys.KeyE=false;});
