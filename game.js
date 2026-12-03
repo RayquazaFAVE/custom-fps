@@ -384,10 +384,12 @@ function useAbilityC(){
  if(abCharges.c<=0){showToast("NO CLOUDBURST CHARGES");return;}
  abCharges.c--;syncAbilityHUD();
  const proj=B.MeshBuilder.CreateSphere("smoke proj",{diameter:.45,segments:8},scene);
- proj.position.copyFrom(camera.position).addInPlace(camera.getDirection(B.Axis.Z).scale(1.1));
+ const fwd=camera.getDirection(B.Axis.Z).normalize();
+ proj.position.copyFrom(camera.position).addInPlace(fwd.scale(1.1));
  proj.material=material("smoke proj mat","#cbd5e1",.5,"#7dd3fc");
  proj.isPickable=false;
- smokeProjectiles.push({mesh:proj,dir:camera.getDirection(B.Axis.Z).normalize(),timer:2.5,steerTimer:2.0,steering:true});
+ const vel=fwd.scale(24);vel.y+=4.5;
+ smokeProjectiles.push({mesh:proj,vel,steerTimer:2.0,steering:true});
 }
 function useAbilityQ(){
  if(abCharges.q<=0){showToast("NO UPDRAFT CHARGES");return;}
