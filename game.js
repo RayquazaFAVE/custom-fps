@@ -32,6 +32,7 @@ if(window.ResizeObserver){
 let scene,camera,gunRoot=null,baseFov=Math.PI/2.8,started=false,paused=false,mouseHeld=false,eHeld=false,aimHeld=false,aimZoom=1,health=100,shield=50,maxShield=50,ammo=30,kills=0,reloading=false,reloadTimer=0,lastTime=0,jumpVelocity=0,onGround=true,fireCooldown=0,targets=[],keys={},toastTimer=0,gun=null,barrelMesh=null,muzzleFlash=null,recoilKick=0,gunKick=0,spreadKick=0,firingSpreadDeg=0,lookPitch=0,lookYaw=Math.PI,recoilPitchDeg=0,recoilYawDeg=0,targetRecoilPitchDeg=0,targetRecoilYawDeg=0,recoilHoldTimer=0,recoilPeakPitch=8,recoilPeakYaw=2.5,crouched=false,burstRemaining=0,burstTimer=0,activeWeaponIndex=0,credits=999999,netSocket=null,myName="Operator",myTeam="red",tdmRoomCode=null,netLastSend=0,mpCount=1,remotes=new Map();
 const agentApi=window.CustomFPSAgents;
 const selectedAgent=agentApi?agentApi.getAgent(agentApi.getSelectedAgentId()):null;
+let abCharges={c:2,q:1,e:1},ultPoints=0,ultKnives=0,tailwindPrimedTimer=0,tailwindKills=0,dashTimer=0,dashVel=null,orbHoldTimer=0,ultOrbs=[],smokeProjectiles=[],smokeClouds=[],ultKnifeMeshes=[],equipTimer=0,knifeCombo=0,knifePending=null;
 let equipTimer=0,knifeCombo=0,knifePending=null;
 function syncAbilityHUD(){
  const cEl=$("ab-c-charges"),qEl=$("ab-q-charges"),eEl=$("ab-e-charges"),xEl=$("ab-x-ult");
