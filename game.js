@@ -655,6 +655,39 @@ function resolveKnifeHit(type){
   else if(isBackstab){showToast("BACKSTAB ("+dmg+")");}
  }
 }
+function shootUltKnife(burstAll){
+ if(ultKnives<=0)return;
+ const count=burstAll?ultKnives:1;
+ ultKnives-=count;
+ updateUltKnifeVisuals();syncAbilityHUD();
+ fireCooldown=burstAll?0.45:0.25;
+ const baseRay=camera.getForwardRay(120);
+ const camRight=camera.getDirection(B.Axis.X),camUp=camera.getDirection(B.Axis.Y);
+ let gotKill=false;
+ for(let i=0;i<count;i++){
+  const spreadRad=burstAll?(3.5*DEG2RAD):0;
+  const ang=Math.random()*Math.PI*2,mag=Math.random()*spreadRad;
+  const dir=baseRay.direction.add(camRight.scale(Math.cos(ang)*Math.sin(mag))).add(camUp.scale(Math.sin(ang)*Math.sin(mag))).normalize();
+  const ray=new B.Ray(baseRay.origin,dir,120);
+  const pick=scene.pickWithRay(ray,m=>m.isPickable&&m.parent!==camera&&m.name!=="skybox"&&!m.name.startsWith("health bar"));
+  const hitPoint=pick&&pick.hit&&pick.pickedPoint?pick.pickedPoint:ray.origin.add(dir.scale(120));
+  const tracer=B.MeshBuilder.CreateLines("knife tracer",{points:[camera.position.add(dir.scale(0.5)),hitPoint]},scene);
+  tracer.color=B.Color3.FromHexString("#38bdf8");tracer.alpha=.95;tracer.isPickable=false;
+  setTimeout(()=>{if(!tracer.isDisposed())tracer.dispose();},90);
+  if(pick&&pick.hit&&pick.pickedMesh){
+   const target=targets.find(t=>t.alive&&(pick.pickedMesh===t.body||pick.pickedMesh===t.head||pick.pickedMesh===t.legs||pick.pickedMesh.parent===t.root));
+   if(target){
+    const dmg=(pick.pickedMesh===target.head)?150:50;
+    target.hp=Math.max(0,target.hp-dmg);updateTargetBar(target);
+    if(target.hp===0){target.alive=false;target.root.setEnabled(false);kills++;gotKill=true;syncHUD();showToast("DRONE ELIMINATED");}
+   }
+  }
+ }
+ if(gotKill&&!burstAll){
+  ultKnives=5;updateUltKnifeVisuals();syncAbilityHUD();
+  showToast("BLADE SPIN RECHARGED");
+ }
+}
 function shoot(){
  if(!started||paused||fireCooldown>0||equipTimer>0)return;
  if(ultKnives>0){shootUltKnife(false);return;}
