@@ -805,7 +805,7 @@ function update(dt){
   shoot();
   if(fireCooldown>0)fireCooldown=Math.max(0,fireCooldown+Math.min(0,cooldownRemaining));
  }
- if((mouseHeld||eHeld)&&getCurrentWeapon().automatic&&!reloading&&burstRemaining===0&&cooldownRemaining<=1e-9){
+ if(mouseHeld&&getCurrentWeapon().automatic&&!reloading&&burstRemaining===0&&cooldownRemaining<=1e-9){
   shoot();
   if(fireCooldown>0)fireCooldown=Math.max(0,fireCooldown+Math.min(0,cooldownRemaining));
  }
@@ -820,7 +820,7 @@ function update(dt){
   }
  }
  const profile=getRecoilProfile();
- const activelyFiring=(mouseHeld||eHeld||burstRemaining>0)&&!reloading&&(getCurrentWeapon().classId==="melee"||ammo>0);
+ const activelyFiring=(mouseHeld||burstRemaining>0)&&!reloading&&(getCurrentWeapon().classId==="melee"||ammo>0);
  if(!activelyFiring&&getCurrentWeapon().automatic)recoilHoldTimer=Math.min(recoilHoldTimer,0.04);
  recoilHoldTimer=Math.max(0,recoilHoldTimer-dt);
  const pitchDecayRate=(recoilPeakPitch||profile.pitchCap)/RECOIL_RETURN_TIME;
@@ -1023,8 +1023,6 @@ canvas.addEventListener("contextmenu",e=>e.preventDefault());
 canvas.addEventListener("pointerdown",e=>{if(e.button===2&&started&&!paused){aimHeld=true;if(getCurrentWeapon().altFireMode)altFire();e.preventDefault();}},true);
 document.addEventListener("pointerup",e=>{if(e.button===2)aimHeld=false;});
 document.addEventListener("mouseup",e=>{if(e.button===2)aimHeld=false;});
-window.addEventListener("keydown",e=>{if(e.code!=="KeyE"||!started||paused)return;eHeld=true;e.preventDefault();if(!e.repeat){if(getCurrentWeapon().adsFireMode&&aimHeld)burstRemaining=getCurrentWeapon().adsBurst;shoot();}},true);
-window.addEventListener("keyup",e=>{if(e.code==="KeyE"){eHeld=false;keys.KeyE=false;}},true);
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement!==canvas)mouseHeld=false;});
 let dragStartX=0,dragStartY=0,isDragging=false;
 canvas.addEventListener("mousedown",e=>{if(started&&!paused&&document.pointerLockElement!==canvas){isDragging=true;dragStartX=e.clientX;dragStartY=e.clientY;canvas.requestPointerLock?.();}});
