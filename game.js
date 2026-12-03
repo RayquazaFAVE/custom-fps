@@ -398,7 +398,7 @@ function useAbilityQ(){
 function useAbilityE(){
  if(tailwindPrimedTimer>0){
   tailwindPrimedTimer=0;
-  abCharges.e=Math.max(0,abCharges.e-1);
+  if(tdmRoomCode)abCharges.e=Math.max(0,abCharges.e-1);
   syncAbilityHUD();
   const fwd=camera.getDirection(B.Axis.Z);fwd.y=0;if(fwd.length()>0.01)fwd.normalize();
   const rgt=camera.getDirection(B.Axis.X);rgt.y=0;if(rgt.length()>0.01)rgt.normalize();
@@ -410,7 +410,7 @@ function useAbilityE(){
   showToast("TAILWIND DASH");
   return;
  }
- if(abCharges.e<=0){showToast("TAILWIND ON COOLDOWN (2 KILLS)");return;}
+ if(tdmRoomCode&&abCharges.e<=0){showToast("TAILWIND ON COOLDOWN (2 KILLS)");return;}
  tailwindPrimedTimer=7.0;syncAbilityHUD();
  showToast("TAILWIND PRIMED — PRESS E TO DASH");
 }
@@ -431,8 +431,9 @@ function updateUltKnifeVisuals(){
 }
 function useAbilityX(){
  if(ultKnives>0){showToast("BLADE SPIN ALREADY ACTIVE");return;}
- if(ultPoints<8){showToast("NEED 8 ULT POINTS ("+ultPoints+"/8)");return;}
- ultPoints-=8;ultKnives=5;updateUltKnifeVisuals();syncAbilityHUD();
+ if(tdmRoomCode&&ultPoints<8){showToast("NEED 8 ULT POINTS ("+ultPoints+"/8)");return;}
+ if(tdmRoomCode)ultPoints-=8;
+ ultKnives=5;updateUltKnifeVisuals();syncAbilityHUD();
  showToast("BLADE SPIN — 5 KNIVES EQUIPPED");
 }
 function createTargets(){
