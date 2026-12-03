@@ -912,7 +912,7 @@ function update(dt){
   const sp=smokeProjectiles[i];
   if(!keys.KeyC)sp.steering=false;
   if(sp.steering&&keys.KeyC&&sp.steerTimer>0){
-   sp.vel.copyFrom(camera.getDirection(B.Axis.Z).normalize().scale(13));
+   sp.vel.copyFrom(camera.getDirection(B.Axis.Z).normalize().scale(8.5));
    sp.steerTimer-=dt;
   }else{
    sp.vel.y-=18*dt;
