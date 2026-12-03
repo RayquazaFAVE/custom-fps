@@ -903,17 +903,29 @@ function update(dt){
   tailwindPrimedTimer=Math.max(0,tailwindPrimedTimer-dt);
   if(tailwindPrimedTimer===0)syncAbilityHUD();
  }
- // Smoke projectiles (hold C to steer toward crosshair for up to 2s; releasing C ends steering)
+ // Smoke projectiles: arc with gravity, hold C to steer for up to 2s, burst only on surface impact
  for(let i=smokeProjectiles.length-1;i>=0;i--){
   const sp=smokeProjectiles[i];
   if(!keys.KeyC)sp.steering=false;
   if(sp.steering&&keys.KeyC&&sp.steerTimer>0){
-   sp.dir=camera.getDirection(B.Axis.Z).normalize();
+   sp.vel.copyFrom(camera.getDirection(B.Axis.Z).normalize().scale(24));
    sp.steerTimer-=dt;
+  }else{
+   sp.vel.y-=18*dt;
   }
-  sp.mesh.position.addInPlace(sp.dir.scale(22*dt));
-  sp.timer-=dt;
-  if(sp.timer<=0||sp.mesh.position.y<=0.3){
+  const step=sp.vel.scale(dt);
+  const stepLen=step.length();
+  let hitSurface=false;
+  if(stepLen>0.001){
+   const hit=scene.pickWithRay(new B.Ray(sp.mesh.position,step.normalize(),stepLen+0.25),m=>m.checkCollisions&&m.isEnabled()&&m!==camera);
+   if(hit&&hit.hit&&hit.pickedPoint){
+    sp.mesh.position.copyFrom(hit.pickedPoint);
+    hitSurface=true;
+   }
+  }
+  if(!hitSurface)sp.mesh.position.addInPlace(step);
+  if(hitSurface||sp.mesh.position.y<=0.35){
+   if(sp.mesh.position.y<0.35)sp.mesh.position.y=0.35;
    spawnSmokeCloud(sp.mesh.position);
    sp.mesh.dispose();smokeProjectiles.splice(i,1);
   }
