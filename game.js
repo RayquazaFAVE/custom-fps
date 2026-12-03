@@ -33,7 +33,6 @@ let scene,camera,gunRoot=null,baseFov=Math.PI/2.8,started=false,paused=false,mou
 const agentApi=window.CustomFPSAgents;
 const selectedAgent=agentApi?agentApi.getAgent(agentApi.getSelectedAgentId()):null;
 let abCharges={c:2,q:1,e:1},ultPoints=0,ultKnives=0,tailwindPrimedTimer=0,tailwindKills=0,dashTimer=0,dashVel=null,orbHoldTimer=0,ultOrbs=[],smokeProjectiles=[],smokeClouds=[],ultKnifeMeshes=[],equipTimer=0,knifeCombo=0,knifePending=null;
-let equipTimer=0,knifeCombo=0,knifePending=null;
 function syncAbilityHUD(){
  const cEl=$("ab-c-charges"),qEl=$("ab-q-charges"),eEl=$("ab-e-charges"),xEl=$("ab-x-ult");
  if(cEl)cEl.textContent=abCharges.c+"/2";
