@@ -944,12 +944,14 @@ function update(dt){
   knifePending.timer-=dt;
   if(knifePending.timer<=0){const t=knifePending.type;knifePending=null;resolveKnifeHit(t);}
  }
- // Spin orbiting kunai
+ // Orbit remaining kunai smoothly around the player
  if(ultKnifeMeshes.length>1){
-  const t=performance.now()*0.004;
+  const t=performance.now()*0.0025;
+  const orbitCount=ultKnifeMeshes.length-1;
   for(let i=1;i<ultKnifeMeshes.length;i++){
-   ultKnifeMeshes[i].rotation.y=Math.sin(t+i)*0.35;
-   ultKnifeMeshes[i].position.y=-0.10+Math.sin(t*1.5+i)*0.03;
+   const ang=t+((i-1)/orbitCount)*Math.PI*2;
+   ultKnifeMeshes[i].position.set(Math.sin(ang)*0.65,-0.12,Math.cos(ang)*0.65);
+   ultKnifeMeshes[i].rotation.set(0,ang,0);
   }
  }
  recoilKick=Math.max(0,recoilKick-dt*.5);gunKick=Math.max(0,gunKick-dt*1.5);spreadKick=Math.max(0,spreadKick-dt*.4);firingSpreadDeg=Math.max(0,firingSpreadDeg-dt*3.5);
