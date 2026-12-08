@@ -19,7 +19,7 @@
       },
       ultimate: {
         key: "X",
-        name: "Blade Spin",
+        name: "Blade Storm",
         ultCost: 8,
         description: "Equips 5 accurate throwing knives; getting a kill restores all knives."
       }

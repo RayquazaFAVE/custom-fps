@@ -419,7 +419,11 @@ function useAbilityE(){
 function updateUltKnifeVisuals(){
  ultKnifeMeshes.forEach(m=>{if(m&&!m.isDisposed())m.dispose();});
  ultKnifeMeshes=[];
- if(ultKnives<=0)return;
+ if(ultKnives<=0){
+  if(!weaponModelRoot)buildWeaponModel(getCurrentWeapon());
+  return;
+ }
+ if(weaponModelRoot){weaponModelRoot.dispose();weaponModelRoot=null;}
  for(let i=0;i<ultKnives;i++){
   const angle=((i-(ultKnives-1)/2)/Math.max(1,ultKnives-1))*Math.PI*0.85;
   const k=B.MeshBuilder.CreateBox("ult knife "+i,{width:.035,height:.015,depth:.28},scene);
@@ -432,11 +436,11 @@ function updateUltKnifeVisuals(){
  }
 }
 function useAbilityX(){
- if(ultKnives>0){showToast("BLADE SPIN ALREADY ACTIVE");return;}
+ if(ultKnives>0){showToast("BLADE STORM ALREADY ACTIVE");return;}
  if(tdmRoomCode&&ultPoints<8){showToast("NEED 8 ULT POINTS ("+ultPoints+"/8)");return;}
  if(tdmRoomCode)ultPoints-=8;
  ultKnives=5;updateUltKnifeVisuals();syncAbilityHUD();
- showToast("BLADE SPIN — 5 KNIVES EQUIPPED");
+ showToast("BLADE STORM — 5 KNIVES EQUIPPED");
 }
 function createTargets(){
  targets=[];
@@ -687,7 +691,7 @@ function shootUltKnife(burstAll){
  }
  if(gotKill&&!burstAll){
   ultKnives=5;updateUltKnifeVisuals();syncAbilityHUD();
-  showToast("BLADE SPIN RECHARGED");
+  showToast("BLADE STORM RECHARGED");
  }
 }
 function shoot(){
